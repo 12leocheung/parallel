@@ -1,0 +1,4 @@
+island_preview.png
+*.csv
+__pycache__/
+node_modules/

@@ -1,0 +1,1 @@
+globalThis.EARTH_DATA=require('../site/data.js');globalThis.EARTH_BRAIN=require('../site/brain.js');const {World}=require('../site/engine.js');const w=new World({},1,{spin:false});let t=Date.now();w.run(6);console.log('ms per simulated year',(Date.now()-t)/6|0,'lifeExp',w.years.at(-1).lifeExp);

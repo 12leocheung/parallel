@@ -1,0 +1,9 @@
+// Each rule must change the world, and an unchanged rule book must give a bit-identical twin.
+const {Worker,isMainThread,parentPort,workerData}=require('worker_threads');const D=require('../site/data.js');globalThis.EARTH_DATA=D;globalThis.EARTH_BRAIN=require('../site/brain.js');const E=require('../site/engine.js');
+const fmt=y=>E.METRICS.map(m=>m.id+' '+y[m.id].toFixed(m.dp)).join(' ');const Y=5;
+const run=r=>{const w=new E.World(r,3);w.run(Y);const o={};for(const m of E.METRICS)o[m.id]=w.years.slice(-4).reduce((a,y)=>a+y[m.id],0)/4;return {o,h:JSON.stringify(w.years),ids:w.alive.map(p=>p.id)}};
+if(!isMainThread){for(const [k,v] of workerData){const t=Date.now();try{const q=run(k==='none'?{}:{[k]:v});parentPort.postMessage([k,v,q,Date.now()-t]);}catch(e){parentPort.postMessage([k,v,{err:e.stack}])}}}
+else{const jobs=[['none',0],['none',1]];for(const r of E.RULES){jobs.push([r.id,r.min],[r.id,r.max]);}const n=4,out=[];Promise.all(Array.from({length:n},(_,i)=>new Promise(r=>{const w=new Worker(__filename,{workerData:jobs.filter((_,j)=>j%n===i)});w.on('message',m=>out.push(m));w.on('exit',r)}))).then(()=>{
+ const N=out.filter(o=>o[0]==='none');console.log('identical twin:',N[0][2].h===N[1][2].h);const b=N[0][2].o;console.log('BASE',fmt(b));
+ for(const j of jobs.slice(2)){const o=out.find(x=>x[0]===j[0]&&x[1]===j[1]);if(o[2].err){console.log('ERROR',j,o[2].err);continue}const bad=Object.entries(o[2].o).filter(([k,v])=>!isFinite(v)).map(x=>x[0]);
+ const d=E.METRICS.map(m=>[m.label,o[2].o[m.id],b[m.id],Math.abs(o[2].o[m.id]-b[m.id])/(Math.abs(b[m.id])+.05)]).filter(x=>x[3]>.06).sort((x,y)=>y[3]-x[3]).slice(0,6);console.log(j.join('=').padEnd(17),bad.length?'NAN '+bad:'',o[2].h===N[0][2].h?'** NO EFFECT **':d.map(x=>`${x[0]} ${x[2].toFixed(1)}→${x[1].toFixed(1)}`).join(', '));}})}

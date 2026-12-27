@@ -1,0 +1,8 @@
+// Fits each place's climate constants (heat from sea and wind, warming speed, rain, tide) to its real records. Sky and climate only, no people.
+const fs=require('fs');globalThis.EARTH_DATA=require('../site/data.js');const E=require('../site/engine.js'),dir=__dirname+'/../site/places/',mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const SWING={malta:.7,singapore:.3,bahrain:.7,barbados:.3,manhattan:1.6,streymoy:1,mauritius:.4,jeju:1.2,chiloe:.7};
+const run=(d,seeds=2)=>{const mon=Array.from({length:12},()=>[]),yr=[],rain=[],sea=[];let tide=0;for(let s=1;s<=seeds;s++){const w=new E.World({},s,{data:d,people:1,spin:false});for(let i=0;i<9*52;i++){w.stepSky();w.stepClimate();w.week++;if(i>=4*52){mon[Math.min(11,((w.sunLon-280+360)%360)/30|0)].push(w.land);yr.push(w.land);sea.push(w.sea);rain.push(w.rainMm);tide=Math.max(tide,w.tide)}}}const m=mon.map(mean);return {t:mean(yr),lo:Math.min(...m),hi:Math.max(...m),rain:mean(rain)*52.18,tide,sea:mean(sea)}};
+for(const f of fs.readdirSync(dir)){const p=JSON.parse(fs.readFileSync(dir+f)),R=p.real,D=()=>({...EARTH_DATA,...p});p.fit={heat:0,gulf:p.gulf?34:0,inertia:1,rain:18.7,tide:9.2,swing:SWING[p.id],yieldHa:(p.fit||{}).yieldHa||7.5};
+ for(let k=0;k<14;k++){const r=run(D());p.fit.heat+=(R[0]-r.t)*5;p.fit.inertia=Math.min(8,Math.max(.08,p.fit.inertia*Math.pow((r.hi-r.lo)/(R[2]-R[1]),1.3)));p.fit.rain*=R[3]/r.rain;p.fit.tide*=R[4]/r.tide}
+ const r=run(D(),3);p.sim=[r.t,r.lo,r.hi,r.rain,r.tide].map((x,i)=>+x.toFixed(i===3?0:1));for(const k in p.fit)p.fit[k]=+p.fit[k].toPrecision(4);fs.writeFileSync(dir+f,JSON.stringify(p));
+ console.log(p.id.padEnd(10),'real',R.join(' '),'| sim',[r.t,r.lo,r.hi].map(x=>x.toFixed(1)).join(' '),r.rain.toFixed(0),r.tide.toFixed(1),'sea',r.sea.toFixed(1),JSON.stringify(p.fit));}
