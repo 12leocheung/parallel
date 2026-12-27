@@ -2,11 +2,15 @@
 
 Two copies of a real island (ten to choose from; the Isle of Wight by default): one follows our rules, in the other you change a rule.
 
-    python3 -m http.server 8000 -d site       # then open http://localhost:8000
+    npm start                                 # then open http://localhost:8000
     node run.js --rules                       # list all 39 rules
     node run.js moonMass=0 --years 30 --seeds 6 --csv out.csv
 
 No packages to install. `site/engine.js` is the whole simulation.
+
+## Put it online with Railway
+On railway.com choose **New Project**, **Deploy from GitHub repo**, and pick this repo. Then open the service's **Settings**, **Networking**, and press **Generate Domain**.
+`server.js` only hands out the page; each visitor's browser runs its own simulation. Every push to `main` redeploys.
 
 ## Use it as a template
     const {World}=require('./site/engine.js')        // set globalThis.EARTH_DATA and EARTH_BRAIN first, as run.js does
