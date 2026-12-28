@@ -9,6 +9,8 @@ Two copies of a real island (ten to choose from; the Isle of Wight by default): 
 No packages to install. `site/engine.js` is the whole simulation.
 
 ## The hub
+**Live at https://parallelhub.up.railway.app** (short addresses: `/earth` and `/charms`, set by `short` in `projects.json`).
+
 `server.js` is one website that holds several projects: `/` lists them, `/parallel-earth/` is this simulation, and other projects sit beside it.
 To add one, add an entry to `projects.json`: use `folder` for web files kept in this repo, or `url` for a site that runs somewhere else.
 It runs on Railway, and every push to `main` redeploys it. The simulation itself runs in each visitor's browser.

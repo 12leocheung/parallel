@@ -11,6 +11,9 @@ for(const p of PROJECTS){ if(!/^[a-z0-9-]+$/.test(p.id)) throw Error('Bad projec
   const root=path.join(__dirname,p.folder); for(const f of fs.readdirSync(root,{recursive:true})){ const full=path.join(root,f); if(fs.statSync(full).isFile()) files.set('/'+p.id+'/'+f.split(path.sep).join('/'),pack(fs.readFileSync(full),TYPE[path.extname(f).toLowerCase()]||'application/octet-stream')); }
   files.set('/'+p.id+'/',files.get('/'+p.id+'/index.html')); moves.set('/'+p.id,'/'+p.id+'/'); }
 
+// short addresses, such as /earth
+for(const p of PROJECTS) if(p.short){ if(!/^[a-z0-9-]+$/.test(p.short)||moves.has('/'+p.short)) throw Error('Bad short address '+p.short); for(const end of ['','/']) moves.set('/'+p.short+end,p.url||'/'+p.id+'/'); }
+
 /* ---- is each outside site answering? Checked at most once a minute, and only when somebody opens the hub ---- */
 const state=new Map(); let checked=0;
 async function check(){ if(Date.now()-checked<60000) return; checked=Date.now();
@@ -27,7 +30,7 @@ li{border-radius:12px;padding:26px;background:var(--c);color:#14222b;display:fle
 a{margin-top:auto;background:#14222b;color:#fff;text-decoration:none;font-weight:600;padding:12px 18px;border-radius:8px}a:hover{background:#2b4250}a:focus-visible{outline:3px solid #0b5c8a;outline-offset:3px}.off{font-size:16px;margin:0 0 12px;font-weight:600}</style></head>
 <body><main><h1>Projects</h1><ul>${PROJECTS.map(p=>`<li style="--c:${esc(p.colour)}"><h2>${esc(p.name)}</h2><p>${esc(p.about)}</p>${p.url&&state.get(p.id)===false?'<p class="off">Not answering right now.</p>':''}<a href="/${p.id}/">${esc(p.action)}</a></li>`).join('')}</ul></main></body></html>`),TYPE['.html']);
 
-const server=http.createServer(async(q,r)=>{ try{ const [url,query]=q.url.split('?');
+const server=http.createServer(async(q,r)=>{ try{ let [url,query]=q.url.split('?'); if(moves.has(url.toLowerCase())) url=url.toLowerCase(); // phones like to capitalise
   if(q.method!=='GET'&&q.method!=='HEAD'){ r.writeHead(405,{Allow:'GET, HEAD'}); return r.end(); }
   if(url==='/health'){ r.writeHead(200,{'Content-Type':'text/plain'}); return r.end('ok'); }
   if(moves.has(url)){ r.writeHead(302,{Location:moves.get(url)+(query&&moves.get(url)[0]==='/'?'?'+query:''),'Cache-Control':'no-store'}); return r.end(); }

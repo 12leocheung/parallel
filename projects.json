@@ -1,4 +1,4 @@
 [
-  { "id": "parallel-earth", "name": "Parallel Earth", "about": "Two copies of a real island. Change one rule, such as gravity or kindness, and watch how differently life turns out.", "action": "Open the simulation", "folder": "site", "colour": "#f5d987" },
-  { "id": "charlies-charms", "name": "Charlie's Charms", "about": "A small shop for handmade resin keepsakes.", "action": "Visit the shop", "url": "https://charlies-charms-production.up.railway.app/", "check": "/api/products", "colour": "#f3cfe0" }
+  { "id": "parallel-earth", "short": "earth", "name": "Parallel Earth", "about": "Two copies of a real island. Change one rule, such as gravity or kindness, and watch how differently life turns out.", "action": "Open the simulation", "folder": "site", "colour": "#f5d987" },
+  { "id": "charlies-charms", "short": "charms", "name": "Charlie's Charms", "about": "A small shop for handmade resin keepsakes.", "action": "Visit the shop", "url": "https://charlies-charms-production.up.railway.app/", "check": "/api/products", "colour": "#f3cfe0" }
 ]
