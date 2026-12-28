@@ -2,15 +2,16 @@
 
 Two copies of a real island (ten to choose from; the Isle of Wight by default): one follows our rules, in the other you change a rule.
 
-    npm start                                 # then open http://localhost:8000
+    npm start                                 # then open http://localhost:8000/parallel-earth/
     node run.js --rules                       # list all 39 rules
     node run.js moonMass=0 --years 30 --seeds 6 --csv out.csv
 
 No packages to install. `site/engine.js` is the whole simulation.
 
-## Put it online with Railway
-On railway.com choose **New Project**, **Deploy from GitHub repo**, and pick this repo. Then open the service's **Settings**, **Networking**, and press **Generate Domain**.
-`server.js` only hands out the page; each visitor's browser runs its own simulation. Every push to `main` redeploys.
+## The hub
+`server.js` is one website that holds several projects: `/` lists them, `/parallel-earth/` is this simulation, and other projects sit beside it.
+To add one, add an entry to `projects.json`: use `folder` for web files kept in this repo, or `url` for a site that runs somewhere else.
+It runs on Railway, and every push to `main` redeploys it. The simulation itself runs in each visitor's browser.
 
 ## Use it as a template
     const {World}=require('./site/engine.js')        // set globalThis.EARTH_DATA and EARTH_BRAIN first, as run.js does

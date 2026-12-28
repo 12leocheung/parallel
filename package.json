@@ -1,8 +1,8 @@
 {
-  "name": "parallel-earth",
+  "name": "projects-hub",
   "version": "1.0.0",
   "private": true,
-  "description": "Two copies of a real island: change a rule in one and see what differs.",
+  "description": "One website that holds several projects, including the Parallel Earth simulation.",
   "scripts": { "start": "node server.js" },
   "engines": { "node": ">=20" }
 }
